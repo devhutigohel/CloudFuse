@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings — CloudFuse</title>
+  <script>(function(){try{var t=localStorage.getItem("cloudfuse_theme_v3");if(t!=="light"&&t!=="dark"){t="light";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+  <link rel="stylesheet" href="css/styles.css?v=20261227e" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-head">
+          <a href="index.html" class="wordmark">
+            <span class="wordmark-mark" data-lucide="fuse" data-size="18"></span>
+            <span>CloudFuse</span>
+          </a>
+        </div>
+        <nav class="sidebar-nav" aria-label="Settings navigation">
+          <div class="nav-group">Monitoring</div>
+          <a href="dashboard.html" class="nav-item">
+            <span class="nav-label-wrap"><span class="nav-icon-slot" data-lucide="overview" data-size="16"></span><span>Back to overview</span></span>
+          </a>
+          <div class="nav-group">Configuration</div>
+          <a href="#budget-sec" class="nav-item active"><span class="nav-label-wrap"><span class="nav-icon-slot" data-lucide="settings" data-size="16"></span><span>Budget and limits</span></span></a>
+          <a href="#delivery-sec" class="nav-item"><span class="nav-label-wrap"><span class="nav-icon-slot" data-lucide="bell" data-size="16"></span><span>Email alerts</span></span></a>
+          <a href="#aws-sec" class="nav-item"><span class="nav-label-wrap"><span class="nav-icon-slot" data-lucide="server" data-size="16"></span><span>AWS reference</span></span></a>
+        </nav>
+      </div>
+      <div class="sidebar-foot">
+        <div class="user-meta">
+          <strong id="userName">Operator</strong>
+          <span id="userOrg">CloudFuse</span>
+          <span id="userAvatar" style="display:none;">CF</span>
+        </div>
+        <button type="button" id="logoutBtn" class="btn btn-secondary btn-sm btn-block">Sign out</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="topbar-meta" id="modeBadge">Demo mode</span>
+          <span class="topbar-meta" id="windowBadge">Window: UTC</span>
+          <span id="sidebarModeBadge" style="display:none;"></span>
+        </div>
+        <div class="control-group">
+          <button type="button" class="btn btn-secondary btn-sm" data-theme-toggle aria-label="Switch theme">Dark theme</button>
+          <a href="dashboard.html" class="btn btn-secondary btn-sm">Open dashboard</a>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <div class="page-title-bar">
+          <div>
+            <h2>Settings and AWS reference</h2>
+            <p>Configure default hourly spending limits and inspect the deployable Lambda template in <code>aws/</code>.</p>
+          </div>
+        </div>
+
+        <div class="panel-grid" id="budget-sec">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Budget cap and upstream</h3>
+                <div class="panel-sub">Hourly spend resets at the start of every UTC hour.</div>
+              </div>
+            </div>
+            <form id="settingsConfigForm">
+              <div class="field-row">
+                <div class="field"><label for="cfgBudget">Hourly spending cap (₹)</label><input type="number" id="cfgBudget" class="input num" value="1000" min="50" /></div>
+                <div class="field"><label for="cfgRpm">Max requests per minute</label><input type="number" id="cfgRpm" class="input num" value="35" min="5" /></div>
+              </div>
+              <div class="field">
+                <label for="cfgSensitivity">Rule-based anomaly sensitivity</label>
+                <select id="cfgSensitivity" class="select">
+                  <option value="Strict">Strict (trip at 65)</option>
+                  <option value="Balanced">Balanced (trip at 78)</option>
+                  <option value="Permissive">Permissive (trip at 88)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="cfgUpstreamUrl">Upstream base URL (optional)</label>
+                <input type="url" id="cfgUpstreamUrl" class="input" placeholder="https://api.example.com" />
+              </div>
+              <button type="submit" class="btn btn-primary">Save settings</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Mode and caller credential</h3>
+                <div class="panel-sub">Raw keys and tokens are never shown in HTML or API responses.</div>
+              </div>
+            </div>
+            <div class="info-box" style="margin-bottom:16px;">
+              <div class="panel-sub" style="margin:0 0 4px;">Configuration file: <code>js/config.js</code></div>
+              <code id="liveUrlDisplay" style="word-break:break-all;">CLOUDFUSE_LIVE_API_URL = ""</code>
+            </div>
+            <div class="info-box">
+              <div class="panel-sub" style="margin:0 0 4px;">Masked caller token preview</div>
+              <code id="callerTokenDisplay">cf_demo••••only</code>
+              <div style="margin-top:12px;">
+                <button type="button" class="btn btn-secondary btn-sm" id="rotateCallerTokenBtn">Rotate demo token</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" id="delivery-sec">
+          <div class="panel-head">
+            <div>
+              <h3>Email alert delivery</h3>
+              <div class="panel-sub">Demo mode saves copies locally in <code>data/outbox/</code>; live mode sends through configured environment variables.</div>
+            </div>
+            <span class="status-label status-warn" id="alertModeBadge"><span class="status-dot"></span>Outbox</span>
+          </div>
+          <form id="snsDeliveryForm" style="max-width:600px;">
+            <div class="field-row">
+              <div class="field"><label for="snsTopicArn">Optional SNS topic ARN</label><input type="text" id="snsTopicArn" class="input" placeholder="arn:aws:sns:ap-south-1:123456789012:CloudFuseAlerts" /></div>
+              <div class="field"><label for="snsAwsRegion">AWS region</label><input type="text" id="snsAwsRegion" class="input" value="ap-south-1" /></div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Save alert settings</button>
+          </form>
+        </div>
+
+        <div class="panel" id="aws-sec">
+          <div class="panel-head">
+            <div>
+              <h3>Deployable AWS source reference</h3>
+              <div class="panel-sub">Select a file to preview how the AWS Lambda stack matches this server.</div>
+            </div>
+            <div class="control-group">
+              <button type="button" class="btn btn-secondary btn-sm code-tab-btn" data-code="lambda">Lambda</button>
+              <button type="button" class="btn btn-secondary btn-sm code-tab-btn" data-code="sam">SAM</button>
+              <button type="button" class="btn btn-secondary btn-sm code-tab-btn" data-code="sagemaker">Scorer</button>
+              <button type="button" class="btn btn-secondary btn-sm code-tab-btn" data-code="iam">IAM</button>
+            </div>
+          </div>
+          <div class="info-box" id="archDetailBox" style="margin-bottom:16px;">Select a layer in the code tabs to review auth, atomic counters, anomaly scoring, forwarding, and half-open recovery.</div>
+          <pre id="awsCodePreview"></pre>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script src="js/config.js?v=20261227e"></script>
+  <script src="js/icons.js?v=20261227e"></script>
+  <script src="js/theme.js?v=20261227e"></script>
+  <script src="js/auth.js?v=20261227e"></script>
+  <script src="js/aws-engine.js?v=20261227e"></script>
+  <script src="js/settings.js?v=20261227e"></script>
+</body>
+</html>

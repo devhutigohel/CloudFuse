@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Overview — CloudFuse</title>
+  <script>(function(){try{var t=localStorage.getItem("cloudfuse_theme_v3");if(t!=="light"&&t!=="dark"){t="light";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+  <link rel="stylesheet" href="css/styles.css?v=20261227f" />
+</head>
+<body data-fuse-state="ACTIVE">
+  <div class="app-shell">
+    <aside class="sidebar" id="appSidebar" aria-label="Workspace sidebar">
+      <div>
+        <div class="sidebar-head">
+          <a href="index.html" class="wordmark">
+            <span class="wordmark-mark" data-lucide="fuse" data-size="18"></span>
+            <span>CloudFuse</span>
+          </a>
+        </div>
+
+        <nav class="sidebar-nav" id="sidebarNav" aria-label="Main navigation">
+          <div class="nav-group">Monitoring</div>
+          <button type="button" class="nav-item active" data-tab="overview">
+            <span class="nav-label-wrap"><span class="nav-icon-slot" data-lucide="overview" data-size="16"></span><span>Overview</span></span>
+          </button>
+          <button type="button" class="nav-item demo-only" data-tab="protection" id="navProtection">
+            <span class="nav-label-wrap"><span class="nav-icon-slot" data-lucide="shield" data-size="16"></span><span>Demo controls</span></span>
+          </button>
+          <button type="button" class="nav-item" data-tab="endpoints">
+            <span class="nav-label-wrap"><span class="nav-icon-slot" data-lucide="terminal" data-size="16"></span><span>API management</span></span>
+          </button>
+
+          <div class="nav-group">Operations</div>
+          <button type="button" class="nav-item demo-only" data-tab="ai" id="navAi">
+            <span class="nav-label-wrap"><span class="nav-icon-slot" data-lucide="activity" data-size="16"></span><span>Risk analysis</span></span>
+          </button>
+          <button type="button" class="nav-item demo-only" data-tab="incidents" id="navIncidents">
+            <span class="nav-label-wrap"><span class="nav-icon-slot" data-lucide="clock" data-size="16"></span><span>Incidents</span></span>
+            <span class="nav-count" id="navIncCount" aria-label="Open incidents">0</span>
+          </button>
+          <button type="button" class="nav-item demo-only" data-tab="security" id="navSecurity">
+            <span class="nav-label-wrap"><span class="nav-icon-slot" data-lucide="key" data-size="16"></span><span>API keys</span></span>
+          </button>
+          <button type="button" class="nav-item" data-tab="logs">
+            <span class="nav-label-wrap"><span class="nav-icon-slot" data-lucide="bell" data-size="16"></span><span>Alerts and logs</span></span>
+          </button>
+
+          <div class="nav-group">Account</div>
+          <button type="button" class="nav-item" data-tab="finance">
+            <span class="nav-label-wrap"><span class="nav-icon-slot" data-lucide="chart" data-size="16"></span><span>Spend forecast</span></span>
+          </button>
+          <button type="button" class="nav-item" data-tab="aws">
+            <span class="nav-label-wrap"><span class="nav-icon-slot" data-lucide="server" data-size="16"></span><span>Infrastructure</span></span>
+          </button>
+          <button type="button" class="nav-item" data-tab="settings">
+            <span class="nav-label-wrap"><span class="nav-icon-slot" data-lucide="settings" data-size="16"></span><span>Settings</span></span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-foot">
+        <div class="user-meta">
+          <strong id="userName">Operator</strong>
+          <span id="userOrg">CloudFuse</span>
+          <span id="userAvatar" style="display:none;">CF</span>
+        </div>
+        <button type="button" id="logoutBtn" class="btn btn-secondary btn-sm btn-block">Sign out</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <div class="demo-bar" id="demoModeBanner" role="note">
+        Demo mode: sample data, not a real AWS account.
+      </div>
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="btn btn-secondary btn-sm mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">Menu</button>
+          <span class="topbar-meta" id="regionBadge">Sandbox</span>
+          <span class="topbar-meta" id="windowKeyBadge">UTC window</span>
+          <span id="sidebarModeBadge" style="display:none;"></span>
+          <span id="modeBadge" style="display:none;"></span>
+          <span id="betaBadge" style="display:none;"></span>
+          <span id="globalFusePill" style="display:none;"></span>
+        </div>
+        <div class="control-group">
+          <button type="button" class="btn btn-secondary btn-sm" id="cmdOpenBtn" title="Search sections (Ctrl+K)">Search</button>
+          <label class="checkbox-row demo-only" id="simTrafficLabel" style="margin-right:4px;">
+            <input type="checkbox" id="liveTrafficToggle" />
+            <span>Background traffic</span>
+          </label>
+          <button type="button" class="btn btn-secondary btn-sm" data-theme-toggle aria-label="Switch theme">Dark theme</button>
+          <div class="export-menu-wrap" id="exportMenuWrap">
+            <button type="button" class="btn btn-secondary btn-sm" id="exportReportBtn" aria-haspopup="menu" aria-expanded="false">Download report</button>
+            <div class="export-dropdown" id="exportDropdown" role="menu">
+              <button type="button" class="export-option" data-format="pdf" role="menuitem"><strong>PDF report (.pdf)</strong><span>Printable summary scoped to your account</span></button>
+              <button type="button" class="export-option" data-format="xlsx" role="menuitem"><strong>Excel workbook (.xlsx)</strong><span>Three sheets with formula protection</span></button>
+              <button type="button" class="export-option" data-format="json" role="menuitem"><strong>JSON file (.json)</strong><span>Structured data without keys</span></button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <div class="privacy-note" id="customerPrivacyBanner">
+          <strong>Privacy note (beta):</strong> CloudFuse version 1 does not store your upstream API keys. Pass them on each call in <code>X-Upstream-Authorization</code>. Headers are forwarded directly and never logged.
+        </div>
+
+        <!-- ================= 1. OVERVIEW ================= -->
+        <section class="tab-panel active" id="tab-overview">
+          <div class="page-title-bar">
+            <div>
+              <h2>Overview</h2>
+              <p id="overviewSubtitle">Current spend, request velocity, and fuse status for your active UTC hour.</p>
+            </div>
+            <div class="control-group">
+              <button type="button" class="btn btn-secondary btn-sm demo-only" data-quick-tab="protection">Open demo controls</button>
+              <button type="button" class="btn btn-primary btn-sm customer-only" data-quick-tab="endpoints" style="display:none;">Create endpoint</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btnResetFuse">Reset fuse</button>
+            </div>
+          </div>
+
+          <!-- Wide Horizontal Fuse Status Band (replaces animated diagram) -->
+          <div class="fuse-band" id="fuseStatusBand" data-state="ACTIVE" role="status" aria-live="polite" aria-label="Circuit breaker state">
+            <div class="fuse-band-main">
+              <span class="status-dot" id="fuseBandDot" style="background:currentColor;"></span>
+              <span class="fuse-band-state" id="fuseBandState">ACTIVE</span>
+              <span class="fuse-band-desc" id="fuseBandDesc">Requests are passing authentication, rate, and budget checks.</span>
+            </div>
+            <span class="topbar-meta" id="windowResetCountdown">Next UTC reset in --m --s</span>
+          </div>
+
+          <!-- Customer 3-Step Onboarding -->
+          <div class="customer-only" id="customerOnboarding" style="display:none;">
+            <div class="onboarding-steps">
+              <div class="onboarding-card">
+                <div class="onboarding-step-num">1</div>
+                <h4 style="font-size:var(--t-15); margin-bottom:4px;">Create an endpoint</h4>
+                <p class="panel-sub" style="margin:0 0 12px;">Enter your HTTPS upstream URL, requests-per-minute limit, hourly budget, and daily budget.</p>
+                <button type="button" class="btn btn-secondary btn-sm" data-quick-tab="endpoints">Open API management</button>
+              </div>
+              <div class="onboarding-card">
+                <div class="onboarding-step-num">2</div>
+                <h4 style="font-size:var(--t-15); margin-bottom:4px;">Copy proxy URL and key</h4>
+                <p class="panel-sub" style="margin:0 0 8px;">Your proxy key is shown once. Only its SHA-256 hash is saved.</p>
+                <code id="onboardProxyUrl" style="word-break:break-all; display:block;">Create an endpoint first.</code>
+              </div>
+              <div class="onboarding-card">
+                <div class="onboarding-step-num">3</div>
+                <h4 style="font-size:var(--t-15); margin-bottom:4px;">Send your first request</h4>
+                <div class="snippet-tabs" id="onboardSnippetTabs">
+                  <button type="button" class="btn btn-secondary btn-sm active" data-lang="curl">cURL</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-lang="python">Python</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-lang="js">JavaScript</button>
+                </div>
+                <pre id="onboardSnippetBox" style="font-size:12px; max-height:120px;"></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4-Figure Summary Strip separated by thin vertical lines -->
+          <div class="summary-strip" aria-label="Key figures">
+            <div class="strip-cell">
+              <div class="strip-label">Spend this hour</div>
+              <div class="strip-value" id="kpiSpend">₹0.00</div>
+            </div>
+            <div class="strip-cell">
+              <div class="strip-label">Requests per minute</div>
+              <div class="strip-value" id="kpiRpm">0</div>
+            </div>
+            <div class="strip-cell">
+              <div class="strip-label">Blocked requests</div>
+              <div class="strip-value" id="kpiBlocked">0</div>
+            </div>
+            <div class="strip-cell">
+              <div class="strip-label">Fuse state</div>
+              <div class="strip-value" id="kpiFuseStateText">Active</div>
+            </div>
+          </div>
+
+          <!-- Ruled Two-Column List for Remaining Figures -->
+          <div class="ledger-grid">
+            <div class="ledger-row">
+              <span class="ledger-label">Hourly budget</span>
+              <span class="ledger-value" id="kpiBudget">₹1,000</span>
+            </div>
+            <div class="ledger-row">
+              <span class="ledger-label">Budget used</span>
+              <span class="ledger-value" id="kpiUtilPct">0%</span>
+            </div>
+            <div class="ledger-row">
+              <span class="ledger-label">Risk score</span>
+              <span class="ledger-value" id="kpiAnomaly">0 / 100</span>
+            </div>
+            <div class="ledger-row">
+              <span class="ledger-label">Rate limit</span>
+              <span class="ledger-value" id="kpiRpmSub">35 req/min</span>
+            </div>
+          </div>
+          <span id="spendProgressBar" style="display:none;"></span>
+          <span id="kpiAnomalySub" style="display:none;"></span>
+
+          <!-- Charts Row (1.5px lines, no area fill) -->
+          <div class="panel-grid">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Spend this hour</h3>
+                  <div class="panel-sub">Spending against the active hourly ceiling</div>
+                </div>
+              </div>
+              <div class="chart-wrap"><canvas id="spendingCanvas"></canvas></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Requests per minute</h3>
+                  <div class="panel-sub">Observed velocity against the configured threshold</div>
+                </div>
+              </div>
+              <div class="chart-wrap"><canvas id="trafficCanvas"></canvas></div>
+            </div>
+          </div>
+
+          <!-- Demo-only Incident Summary + Before/After Estimate -->
+          <div class="panel-grid demo-only" id="demoOverviewExtra">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Latest incident</h3>
+                  <div class="panel-sub" id="forensicIdBadge">Sample incident record</div>
+                </div>
+              </div>
+              <div id="ovIncidentSummary" class="info-box"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Run comparison (estimate)</h3>
+                  <div class="panel-sub" id="baLabel">Calculated from the latest simulated burst</div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Scenario</th>
+                      <th class="num">Estimated spend</th>
+                      <th>Detail</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Without CloudFuse (estimate)</td>
+                      <td class="num text-danger" id="baBeforeCost">₹96.00</td>
+                      <td id="baBeforeMeta">48 calls reach upstream</td>
+                    </tr>
+                    <tr>
+                      <td>With CloudFuse (estimate)</td>
+                      <td class="num text-ok" id="baAfterCost">₹2.00</td>
+                      <td id="baAfterMeta">1 allowed, 47 blocked</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="panel-sub" id="baSavingsText" style="margin-top:12px;"></p>
+            </div>
+          </div>
+
+          <!-- Customer Live Endpoints Snapshot -->
+          <div class="panel customer-only" id="customerOverviewEndpoints" style="display:none;">
+            <div class="panel-head">
+              <div>
+                <h3>Protected endpoints</h3>
+                <div class="panel-sub">Per-endpoint limits, spending, and fuse state</div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" data-quick-tab="endpoints">Manage endpoints</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Route</th>
+                    <th>Fuse state</th>
+                    <th class="num">RPM</th>
+                    <th class="num">Hourly spend</th>
+                    <th class="num">Daily spend</th>
+                    <th class="num">Blocked</th>
+                  </tr>
+                </thead>
+                <tbody id="custOvEndpointsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 2. DEMO CONTROLS (data-tab="protection") ================= -->
+        <section class="tab-panel" id="tab-protection">
+          <div class="page-title-bar">
+            <div>
+              <h2>Demo controls</h2>
+              <p>Trigger repeatable scenarios against the local sample workspace to observe state transitions and HTTP 429 blocking.</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Simulate traffic and recovery</h3>
+                <div class="panel-sub">Actions below affect only the demo account.</div>
+              </div>
+            </div>
+            <div class="control-group">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnNormalReq">Send normal request</button>
+              <button type="button" class="btn btn-danger btn-sm" id="btnSimLoop">Simulate retry loop</button>
+              <button type="button" class="btn btn-danger btn-sm" id="btnSimKey">Simulate leaked key</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnBurstQuick">Run concurrent burst</button>
+              <button type="button" class="btn btn-danger btn-sm" id="btnTripManual">Trip fuse</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnSafeRecovery">Enter half-open</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btnResetDemo">Reset demo</button>
+            </div>
+          </div>
+
+          <div class="panel" style="padding:0;">
+            <div style="padding:20px 24px 12px;">
+              <h3>State reference</h3>
+              <p class="panel-sub">Current state: <strong id="cbBadgeBig">ACTIVE</strong></p>
+            </div>
+            <div class="table-wrap" style="border-top:0;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>State</th>
+                    <th>What happens</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr id="cbStateActive">
+                    <td><span class="status-label status-ok"><span class="status-dot"></span>Active</span></td>
+                    <td>Requests pass checks and reserve budget atomically before forwarding.</td>
+                  </tr>
+                  <tr id="cbStateWarning">
+                    <td><span class="status-label status-warn"><span class="status-dot"></span>Warning</span></td>
+                    <td>Spend is at or above 80% of the cap, or risk score is approaching the trip threshold.</td>
+                  </tr>
+                  <tr id="cbStateTripped">
+                    <td><span class="status-label status-danger"><span class="status-dot"></span>Tripped</span></td>
+                    <td>New requests receive HTTP 429 before the upstream provider is called.</td>
+                  </tr>
+                  <tr id="cbStateHalfOpen">
+                    <td><span class="status-label status-half"><span class="status-dot"></span>Half-open</span></td>
+                    <td>Cooldown elapsed. One probe request is tested: pass returns to Active, fail returns to Tripped.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <!-- Hidden compatibility nodes retained for DOM stability -->
+          <div style="display:none;"><div id="cbSwitchCore"></div><div id="cbCoreTitle"></div></div>
+        </section>
+
+        <!-- ================= 3. API MANAGEMENT ================= -->
+        <section class="tab-panel" id="tab-endpoints">
+          <div class="page-title-bar">
+            <div>
+              <h2>API management</h2>
+              <p>Register protected endpoints, run dry-run checks, rotate proxy keys, and inspect recent requests.</p>
+            </div>
+          </div>
+
+          <div class="panel-grid demo-only" id="demoProxyTester">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Send a test request</h3>
+                  <div class="panel-sub">Calls the local mock provider inside the demo sandbox.</div>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field"><label for="testRouteSelect">Route</label><select id="testRouteSelect" class="select"><option value="/v1/bedrock/chat">POST /v1/bedrock/chat</option></select></div>
+                <div class="field"><label for="testCostInput">Estimated cost (₹)</label><input type="number" id="testCostInput" class="input num" value="2.0" step="0.5" min="0.5" /></div>
+              </div>
+              <div class="field"><label for="testPromptInput">Prompt text</label><input type="text" id="testPromptInput" class="input" value="Explain circuit breakers in one sentence." /></div>
+              <button type="button" class="btn btn-primary btn-sm" id="testValidForwardBtn" style="margin-bottom:12px;">Send test request</button>
+              <pre id="proxyTestOutput">Send a test request to inspect the response.</pre>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Concurrent budget test</h3>
+                  <div class="panel-sub">Sends ten simultaneous updates against a ₹25 cap at ₹10 per request.</div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="runBurstTestBtn" style="margin-bottom:12px;">Run concurrent test</button>
+              <pre id="burstTestOutput">Expected result: 2 allowed (₹20), 8 blocked, bypassed false.</pre>
+            </div>
+          </div>
+
+          <div class="panel" style="padding:0;">
+            <div style="padding:20px 24px 12px;">
+              <h3>Protected endpoints</h3>
+              <p class="panel-sub">Dry-run checks verify reachability without changing live fuse state or spend.</p>
+            </div>
+            <div class="table-wrap" style="border-top:0;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Route</th>
+                    <th>Upstream</th>
+                    <th>Key prefix</th>
+                    <th class="num">RPM limit</th>
+                    <th class="num">Spend / cap</th>
+                    <th>State</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="endpointsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Register endpoint</h3>
+                <div class="panel-sub">Live endpoints require HTTPS on port 443 or 8443.</div>
+              </div>
+            </div>
+            <form id="addEndpointForm">
+              <div class="field-row">
+                <div class="field"><label for="newEpRoute">Route label</label><input type="text" id="newEpRoute" class="input" placeholder="POST /v1/chat/completions" required /></div>
+                <div class="field"><label for="newEpUpstream">Provider name</label><input type="text" id="newEpUpstream" class="input" placeholder="Provider name" required /></div>
+              </div>
+              <div class="field customer-only" id="newEpUrlGroup" style="display:none;">
+                <label for="newEpUpstreamUrl">Upstream HTTPS URL</label>
+                <input type="url" id="newEpUpstreamUrl" class="input" placeholder="https://api.example.com/v1/chat/completions" />
+              </div>
+              <div class="field-row">
+                <div class="field"><label for="newEpRpm">Requests per minute limit</label><input type="number" id="newEpRpm" class="input num" value="30" min="1" required /></div>
+                <div class="field"><label for="newEpFixedCost">Fixed cost per request (₹)</label><input type="number" id="newEpFixedCost" class="input num" value="2.0" step="0.01" min="0.01" required /></div>
+              </div>
+              <div class="field-row">
+                <div class="field"><label for="newEpBudget">Hourly budget (₹)</label><input type="number" id="newEpBudget" class="input num" value="500" step="0.01" min="1" required /></div>
+                <div class="field"><label for="newEpDailyBudget">Daily budget (₹)</label><input type="number" id="newEpDailyBudget" class="input num" value="2500" step="0.01" min="1" required /></div>
+              </div>
+              <div class="field customer-only" id="newEpUsageGroup" style="display:none;">
+                <label for="newEpUsageField">Optional response usage field</label>
+                <input type="text" id="newEpUsageField" class="input" placeholder="usage.total_tokens or usage.cost" />
+              </div>
+              <button type="submit" class="btn btn-primary">Create endpoint</button>
+            </form>
+          </div>
+
+          <div class="panel customer-only" id="customerSnippetsPanel" style="display:none;">
+            <div class="panel-head">
+              <div>
+                <h3>Integration code</h3>
+                <div class="panel-sub">Generated from the configured server base URL.</div>
+              </div>
+            </div>
+            <div class="snippet-tabs" id="mainSnippetTabs">
+              <button type="button" class="btn btn-secondary btn-sm active" data-lang="curl">cURL</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-lang="python">Python</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-lang="js">JavaScript</button>
+            </div>
+            <pre id="mainSnippetBox"></pre>
+          </div>
+
+          <div class="panel" style="padding:0;">
+            <div class="panel-head" style="padding:20px 24px 0;">
+              <div>
+                <h3>Request inspector</h3>
+                <div class="panel-sub">Select Inspect to view redacted request and response previews.</div>
+              </div>
+              <span class="topbar-meta" id="inspCountBadge">0 requests</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Request ID</th>
+                    <th>Time</th>
+                    <th>Method</th>
+                    <th>Endpoint</th>
+                    <th class="num">HTTP</th>
+                    <th>Decision</th>
+                    <th>Upstream</th>
+                    <th class="num">Cost (est./act.)</th>
+                    <th class="num">Latency</th>
+                    <th>Reason</th>
+                  </tr>
+                </thead>
+                <tbody id="inspectorTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 4. RISK ANALYSIS (data-tab="ai") ================= -->
+        <section class="tab-panel" id="tab-ai">
+          <div class="page-title-bar">
+            <div>
+              <h2>Risk analysis</h2>
+              <p>Rule-based risk scoring computed from request velocity, payload repetition, and budget utilization. Not a trained ML model.</p>
+            </div>
+          </div>
+          <div class="panel-grid">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Risk score history</h3>
+                  <div class="panel-sub" id="riskVerdictSub">Severity: Normal</div>
+                </div>
+                <select id="sensitivitySelect" class="select select-inline" aria-label="Risk sensitivity">
+                  <option value="Strict">Strict (trip at 65)</option>
+                  <option value="Balanced" selected>Balanced (trip at 78)</option>
+                  <option value="Permissive">Permissive (trip at 88)</option>
+                </select>
+              </div>
+              <div class="chart-wrap"><canvas id="anomalyCanvas"></canvas></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Score breakdown</h3>
+                  <div class="panel-sub">Factors behind the current figure</div>
+                </div>
+                <strong class="num" id="aiScoreBadge">0 / 100</strong>
+              </div>
+              <div id="aiReasonsList" class="info-box" style="margin-bottom:16px;"></div>
+              <div id="mlFactorsBox" style="display:grid; gap:12px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 5. INCIDENTS (data-tab="incidents") ================= -->
+        <section class="tab-panel" id="tab-incidents">
+          <div class="page-title-bar">
+            <div>
+              <h2>Incidents</h2>
+              <p>Lifecycle of breaker trips from abnormal traffic to cooldown and recovery.</p>
+            </div>
+            <span class="topbar-meta" id="timelineModeBadge">Sample timeline</span>
+          </div>
+          <div class="panel-grid">
+            <div class="panel">
+              <div class="panel-head"><div><h3>Event timeline</h3></div></div>
+              <div class="timeline-list" id="incidentTimelineList"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><div><h3>Recorded incidents</h3></div></div>
+              <div id="incidentsList" style="display:grid; gap:12px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 6. API KEYS (data-tab="security") ================= -->
+        <section class="tab-panel" id="tab-security">
+          <div class="page-title-bar">
+            <div>
+              <h2>API keys</h2>
+              <p>Masked placeholder entries in the demo sandbox. Real API keys are never stored or displayed in the browser.</p>
+            </div>
+          </div>
+          <div class="panel" style="padding:0;">
+            <div class="panel-head" style="padding:20px 24px 0;">
+              <div><h3>Demo key placeholders</h3></div>
+              <form id="addSecretForm" class="control-group">
+                <input type="text" id="newSecretName" class="input input-inline" placeholder="service/demo-key" required />
+                <button type="submit" class="btn btn-primary btn-sm">Add placeholder</button>
+              </form>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Label</th>
+                    <th>Masked value</th>
+                    <th>Created</th>
+                    <th>Last used</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="secretsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><h3>Audit log</h3></div></div>
+            <div id="vaultAuditBox" class="log-stream"></div>
+          </div>
+        </section>
+
+        <!-- ================= 7. ALERTS AND LOGS (data-tab="logs") ================= -->
+        <section class="tab-panel" id="tab-logs">
+          <div class="page-title-bar">
+            <div>
+              <h2>Alerts and logs</h2>
+              <p>Manage verified alert destinations and review account activity. Test alerts are limited to five per day.</p>
+            </div>
+            <div class="control-group">
+              <span class="topbar-meta" id="testAlertQuotaBadge">0 / 5 test alerts today</span>
+              <button type="button" class="btn btn-primary btn-sm" id="sendTestSnsBtn">Send test alert</button>
+            </div>
+          </div>
+
+          <div class="panel-grid">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Alert destinations</h3>
+                  <div class="panel-sub">Verify ownership before live delivery is enabled.</div>
+                </div>
+              </div>
+              <form id="alertSettingsForm">
+                <div class="field">
+                  <label for="alertEmailInput">Alert email (<span id="alertEmailStatus">Unverified</span>)</label>
+                  <div style="display:flex; gap:8px;">
+                    <input type="email" id="alertEmailInput" class="input" placeholder="alerts@company.com" />
+                    <button type="button" class="btn btn-secondary btn-sm" id="verifyEmailBtn">Send link</button>
+                  </div>
+                </div>
+                <div class="field customer-only" id="alertPhoneGroup" style="display:none;">
+                  <label for="alertPhoneInput">Phone number (<span id="alertPhoneStatus">Unverified</span>)</label>
+                  <div style="display:flex; gap:8px;">
+                    <input type="tel" id="alertPhoneInput" class="input" placeholder="+919876543210" />
+                    <button type="button" class="btn btn-secondary btn-sm" id="verifyPhoneBtn">Send code</button>
+                  </div>
+                  <div style="display:flex; gap:8px; margin-top:8px;">
+                    <input type="text" id="confirmPhoneCodeInput" class="input num" placeholder="6-digit code" maxlength="6" />
+                    <button type="button" class="btn btn-secondary btn-sm" id="confirmPhoneBtn">Verify code</button>
+                  </div>
+                </div>
+                <div class="field customer-only" id="alertWebhookGroup" style="display:none;">
+                  <label for="alertWebhookInput">HTTPS webhook URL</label>
+                  <input type="url" id="alertWebhookInput" class="input" placeholder="https://hooks.example.com/alerts" />
+                  <label class="checkbox-row" style="margin-top:4px;">
+                    <input type="checkbox" id="alertWebhookEnabled" />
+                    <span>Enable webhook on fuse trip</span>
+                  </label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Save alert settings</button>
+              </form>
+              <div id="snsInboxList" style="margin-top:16px; max-height:260px; overflow-y:auto;"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Activity log</h3>
+                  <div class="panel-sub">Scoped to your account</div>
+                </div>
+                <div class="control-group">
+                  <input type="text" id="logSearchInput" class="input input-inline" placeholder="Filter messages" />
+                  <select id="logLevelFilter" class="select select-inline" aria-label="Log severity">
+                    <option value="ALL">All levels</option>
+                    <option value="INFO">Info</option>
+                    <option value="WARN">Warning</option>
+                    <option value="CRITICAL">Critical</option>
+                  </select>
+                </div>
+              </div>
+              <div class="log-stream" id="cloudwatchStream"></div>
+            </div>
+          </div>
+
+          <div class="panel" style="padding:0;">
+            <div class="panel-head" style="padding:20px 24px 0;">
+              <div>
+                <h3>Request log</h3>
+                <div class="panel-sub">Masked keys only; upstream credentials are never logged.</div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="clearReqLogBtn">Clear log</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Route</th>
+                    <th>Key</th>
+                    <th>IP</th>
+                    <th class="num">Cost (₹)</th>
+                    <th class="num">Latency</th>
+                    <th class="num">Risk</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="requestTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 8. SPEND FORECAST (data-tab="finance") ================= -->
+        <section class="tab-panel" id="tab-finance">
+          <div class="page-title-bar">
+            <div>
+              <h2>Spend forecast</h2>
+              <p>End-of-hour projection based on your active UTC hour. Projected values are estimates, not guaranteed bills.</p>
+            </div>
+          </div>
+
+          <div class="summary-strip">
+            <div class="strip-cell"><div class="strip-label">Hourly spend</div><div class="strip-value" id="finSpend">₹0.00</div></div>
+            <div class="strip-cell"><div class="strip-label">Daily spend</div><div class="strip-value" id="finDaily">₹0.00</div></div>
+            <div class="strip-cell"><div class="strip-label">End-of-hour (estimate)</div><div class="strip-value" id="finForecast">₹0.00</div></div>
+            <div class="strip-cell"><div class="strip-label">Budget used</div><div class="strip-value" id="finUtil">0%</div></div>
+          </div>
+          <div class="ledger-grid">
+            <div class="ledger-row"><span class="ledger-label">Spend pace relative to baseline</span><span class="ledger-value" id="finAccel">0.0×</span></div>
+            <div class="ledger-row"><span class="ledger-label">Pricing basis</span><span class="ledger-value">Fixed cost or usage field</span></div>
+          </div>
+
+          <div class="panel-grid">
+            <div class="panel">
+              <div class="panel-head"><div><h3>Spend by endpoint</h3></div></div>
+              <div class="chart-wrap chart-wrap-sm"><canvas id="endpointSpendCanvas"></canvas></div>
+            </div>
+            <div class="panel" style="padding:0;">
+              <div style="padding:20px 24px 12px;"><h3>Pricing assumptions</h3></div>
+              <div class="table-wrap" style="border-top:0;">
+                <table>
+                  <thead><tr><th>Parameter</th><th>Value</th><th>Note</th></tr></thead>
+                  <tbody id="pricingAssumptionsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 9. INFRASTRUCTURE (data-tab="aws") ================= -->
+        <section class="tab-panel" id="tab-aws">
+          <div class="page-title-bar">
+            <div>
+              <h2>Infrastructure</h2>
+              <p>Runtime status of each component. Services are only shown as active when actually running or configured.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="refreshAwsBtn">Refresh status</button>
+          </div>
+          <div class="panel-grid">
+            <div class="panel" style="padding:0;">
+              <div id="awsInfraGrid"></div>
+              <div id="awsOptionalBand" style="border-top:1px solid var(--line);"></div>
+            </div>
+            <div class="panel" id="awsNodeDetail">
+              <div class="panel-head">
+                <div>
+                  <h3 id="awsDetTitle">Select a component</h3>
+                  <div class="panel-sub" id="awsDetSub">View mode and last verification time</div>
+                </div>
+                <span class="status-label" id="awsDetBadge">Ready</span>
+              </div>
+              <p id="awsDetBody" style="color:var(--muted);">Choose a row on the left to read its purpose and connection status.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 10. SETTINGS ================= -->
+        <section class="tab-panel" id="tab-settings">
+          <div class="page-title-bar">
+            <div>
+              <h2>Settings</h2>
+              <p>Update default limits, run configuration checks, or delete your account.</p>
+            </div>
+          </div>
+          <div class="panel-grid">
+            <div class="panel">
+              <div class="panel-head"><div><h3>Default limits</h3></div></div>
+              <div id="settingsAlert" class="notice" role="alert"></div>
+              <form id="dashSettingsForm">
+                <div class="field-row">
+                  <div class="field"><label for="cfgBudget">Default hourly limit (₹)</label><input type="number" id="cfgBudget" class="input num" min="1" required /></div>
+                  <div class="field"><label for="cfgRpm">Default RPM limit</label><input type="number" id="cfgRpm" class="input num" min="1" required /></div>
+                </div>
+                <div class="field-row">
+                  <div class="field"><label for="cfgSensitivity">Risk sensitivity</label><select id="cfgSensitivity" class="select"><option value="Strict">Strict (65)</option><option value="Balanced">Balanced (78)</option><option value="Permissive">Permissive (88)</option></select></div>
+                  <div class="field"><label for="cfgCooldown">Cooldown duration (seconds)</label><input type="number" id="cfgCooldown" class="input num" min="5" max="3600" required /></div>
+                </div>
+                <div class="control-group">
+                  <button type="submit" class="btn btn-primary">Save settings</button>
+                  <button type="button" class="btn btn-secondary" id="testConfigBtn">Test configuration</button>
+                  <button type="button" class="btn btn-danger" id="resetProtConfirmBtn">Reset fuse</button>
+                </div>
+              </form>
+              <div id="configCheckOutput" style="margin-top:16px;"></div>
+            </div>
+
+            <div class="panel danger-zone customer-only" id="deleteAccountPanel" style="display:none;">
+              <div class="panel-head">
+                <div>
+                  <h3 class="text-danger">Delete account</h3>
+                  <div class="panel-sub">Removes all endpoints, logs, alert settings, outbox files, and sessions permanently.</div>
+                </div>
+              </div>
+              <div id="deleteAlert" class="notice" role="alert"></div>
+              <form id="deleteAccountForm">
+                <div class="field">
+                  <label for="deletePwInput">Confirm password</label>
+                  <input type="password" id="deletePwInput" class="input" placeholder="Enter your password" required />
+                </div>
+                <button type="submit" class="btn btn-danger">Delete account permanently</button>
+              </form>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- One-time proxy key dialog -->
+  <div class="modal-backdrop" id="keyOnceModal" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="keyOnceTitle">
+      <h3 id="keyOnceTitle">Save your proxy key</h3>
+      <p class="panel-sub" style="margin-bottom:12px;">This key is displayed once. CloudFuse stores only its SHA-256 hash. Regenerate a new key if you lose it.</p>
+      <div class="key-once-box" id="keyOnceValue"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="keyOnceCopyBtn">Copy key</button>
+        <button type="button" class="btn btn-primary btn-sm" id="keyOnceCloseBtn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation dialog -->
+  <div class="modal-backdrop" id="confirmModal" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <h3 id="confirmTitle">Confirm action</h3>
+      <p id="confirmBody" style="color:var(--muted);"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="confirmCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-danger btn-sm" id="confirmOkBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Request inspector dialog -->
+  <div class="modal-backdrop" id="inspectorModal" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="inspModalTitle" style="max-width:600px;">
+      <h3 id="inspModalTitle">Request details</h3>
+      <div id="inspModalBody" style="display:grid; gap:10px; font-size:var(--t-13);"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="inspModalCloseBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search palette (Ctrl+K) -->
+  <div class="cmd-backdrop" id="cmdBackdrop" aria-hidden="true">
+    <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Search sections">
+      <div class="cmd-input-wrap">
+        <input type="text" id="cmdInput" placeholder="Jump to a section" autocomplete="off" />
+      </div>
+      <div class="cmd-list" id="cmdList"></div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="js/config.js?v=20261227e"></script>
+  <script src="js/icons.js?v=20261227e"></script>
+  <script src="js/fx.js?v=20261227e"></script>
+  <script src="js/theme.js?v=20261227e"></script>
+  <script src="js/auth.js?v=20261227e"></script>
+  <script src="js/chart.js?v=20261227e"></script>
+  <script src="js/aws-engine.js?v=20261227e"></script>
+  <script src="js/dashboard.js?v=20261227e"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "cloudfuse-circuit-breaker",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "CloudFuse AWS Lambda Circuit Breaker Proxy (Node.js 20+ ESM)",
+  "scripts": {
+    "test": "node --test circuit_breaker.test.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.600.0",
+    "@aws-sdk/client-secrets-manager": "^3.600.0",
+    "@aws-sdk/client-sagemaker-runtime": "^3.600.0",
+    "@aws-sdk/client-bedrock-runtime": "^3.600.0",
+    "@aws-sdk/client-sns": "^3.600.0"
+  }
+}

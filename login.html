@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in — CloudFuse</title>
+  <script>(function(){try{var t=localStorage.getItem("cloudfuse_theme_v3");if(t!=="light"&&t!=="dark"){t="light";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+  <link rel="stylesheet" href="css/styles.css?v=20261227e" />
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-topbar">
+      <a href="index.html" class="wordmark">
+        <span class="wordmark-mark" data-lucide="fuse" data-size="20"></span>
+        <span>CloudFuse</span>
+      </a>
+      <button type="button" class="btn btn-secondary btn-sm" data-theme-toggle aria-label="Switch theme">Dark theme</button>
+    </div>
+
+    <main class="auth-panel">
+      <h1>Sign in to CloudFuse</h1>
+      <p class="auth-sub">Use your account credentials or open the isolated sample sandbox.</p>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" data-auth-tab="login">Sign in</button>
+        <button type="button" class="auth-tab" data-auth-tab="signup">Create account</button>
+      </div>
+
+      <div id="loginAlert" class="notice" role="alert"></div>
+
+      <!-- Sign in -->
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" class="input" placeholder="you@company.com" autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" class="input" placeholder="Enter password" autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+          <button type="button" id="showForgotBtn" class="btn-text" style="padding:0;">Forgot password?</button>
+          <button type="button" id="resendVerifyBtn" class="btn-text" style="padding:0; display:none;">Resend verification</button>
+        </div>
+      </form>
+
+      <!-- Create account (invite code required) -->
+      <form id="signupForm" style="display:none;" novalidate>
+        <div class="field">
+          <label for="suName">Full name</label>
+          <input type="text" id="suName" class="input" placeholder="Your name" />
+        </div>
+        <div class="field">
+          <label for="suOrg">Organization</label>
+          <input type="text" id="suOrg" class="input" placeholder="Company or project" />
+        </div>
+        <div class="field">
+          <label for="suEmail">Email</label>
+          <input type="email" id="suEmail" class="input" placeholder="you@company.com" />
+        </div>
+        <div class="field">
+          <label for="suPassword">Password (minimum 8 characters)</label>
+          <input type="password" id="suPassword" class="input" placeholder="Create password" />
+        </div>
+        <div class="field">
+          <label for="suInviteCode">Invite code</label>
+          <input type="text" id="suInviteCode" class="input" placeholder="Enter invite code" autocomplete="off" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Create account</button>
+      </form>
+
+      <!-- Forgot password -->
+      <form id="forgotForm" style="display:none;" novalidate>
+        <div class="field">
+          <label for="fpEmail">Account email</label>
+          <input type="email" id="fpEmail" class="input" placeholder="you@company.com" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-bottom:8px;">Send reset link</button>
+        <button type="button" id="backToLoginBtn" class="btn btn-secondary btn-block">Back to sign in</button>
+      </form>
+
+      <!-- Reset password -->
+      <form id="resetForm" style="display:none;" novalidate>
+        <div class="field">
+          <label for="rpPassword">New password (minimum 8 characters)</label>
+          <input type="password" id="rpPassword" class="input" placeholder="Enter new password" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Update password</button>
+      </form>
+
+      <div class="auth-demo-row">
+        <button type="button" id="demoLoginBtn" class="btn-text" style="padding:0;">Open the demo account</button>
+        <div style="margin-top:4px;">Uses sample data only (<code>demo@cloudfuse.dev</code>).</div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/config.js?v=20261227e"></script>
+  <script src="js/icons.js?v=20261227e"></script>
+  <script src="js/theme.js?v=20261227e"></script>
+  <script src="js/auth.js?v=20261227e"></script>
+  <script>
+    (function () {
+      const alertBox = document.getElementById("loginAlert");
+      const loginForm = document.getElementById("loginForm");
+      const signupForm = document.getElementById("signupForm");
+      const forgotForm = document.getElementById("forgotForm");
+      const resetForm = document.getElementById("resetForm");
+      const demoBtn = document.getElementById("demoLoginBtn");
+      const resendBtn = document.getElementById("resendVerifyBtn");
+
+      function showAlert(msg, type, verifyLink) {
+        alertBox.textContent = msg;
+        if (verifyLink && /^https?:\/\//i.test(verifyLink)) {
+          const wrap = document.createElement("div");
+          wrap.style.marginTop = "8px";
+          const a = document.createElement("a");
+          a.href = verifyLink;
+          a.textContent = "Verify email now (local dev)";
+          a.style.fontWeight = "600";
+          a.style.textDecoration = "underline";
+          wrap.appendChild(a);
+          alertBox.appendChild(wrap);
+        }
+        alertBox.className = "notice " + type;
+      }
+
+      function showOnly(form) {
+        [loginForm, signupForm, forgotForm, resetForm].forEach(function (f) {
+          f.style.display = f === form ? "block" : "none";
+        });
+      }
+
+      document.querySelectorAll("[data-auth-tab]").forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          const isLogin = tab.getAttribute("data-auth-tab") === "login";
+          document.querySelectorAll("[data-auth-tab]").forEach(function (t) {
+            t.classList.toggle("active", t === tab);
+          });
+          showOnly(isLogin ? loginForm : signupForm);
+          alertBox.className = "notice";
+        });
+      });
+
+      document.getElementById("showForgotBtn").addEventListener("click", function () {
+        showOnly(forgotForm);
+        alertBox.className = "notice";
+      });
+      document.getElementById("backToLoginBtn").addEventListener("click", function () {
+        showOnly(loginForm);
+        alertBox.className = "notice";
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("expired")) showAlert("Session expired. Sign in again to continue.", "error");
+      if (params.get("verify")) {
+        CloudFuseAuth.verifyEmail(params.get("verify")).then(function (res) {
+          showAlert(res.ok ? (res.message || "Email verified. Sign in to open your workspace.") : (res.error || "Verification link is invalid or expired. Request a new link below."), res.ok ? "success" : "error");
+        });
+      }
+      const resetTok = params.get("reset");
+      if (resetTok) {
+        showOnly(resetForm);
+        showAlert("Enter a new password to finish resetting your account.", "success");
+      }
+
+      demoBtn.addEventListener("click", async function () {
+        demoBtn.disabled = true;
+        const res = await CloudFuseAuth.loginDemo();
+        if (res.ok) {
+          window.location.href = "dashboard.html";
+        } else {
+          demoBtn.disabled = false;
+          showAlert(res.error || "Could not start the demo session. Confirm the server is running and try again.", "error");
+        }
+      });
+
+      loginForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        resendBtn.style.display = "none";
+        const email = document.getElementById("loginEmail").value.trim();
+        const pw = document.getElementById("loginPassword").value;
+        const res = await CloudFuseAuth.login(email, pw);
+        if (!res.ok) {
+          showAlert(res.error || "Sign in failed. Check your email and password and try again.", "error");
+          if (res.status === 403) resendBtn.style.display = "inline";
+          return;
+        }
+        window.location.href = "dashboard.html";
+      });
+
+      resendBtn.addEventListener("click", async function () {
+        const email = document.getElementById("loginEmail").value.trim();
+        const res = await CloudFuseAuth.resendVerification(email);
+        showAlert(res.message || res.error || "Check your email or local outbox.", res.ok ? "success" : "error", res.devVerifyLink);
+      });
+
+      signupForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const res = await CloudFuseAuth.signup({
+          name: document.getElementById("suName").value.trim(),
+          org: document.getElementById("suOrg").value.trim(),
+          email: document.getElementById("suEmail").value.trim(),
+          password: document.getElementById("suPassword").value,
+          inviteCode: document.getElementById("suInviteCode").value.trim()
+        });
+        if (!res.ok) {
+          showAlert(res.error || "Account was not created. Check the fields and invite code, then try again.", "error");
+          return;
+        }
+        showAlert(res.message || "Account created. Verify your email address before signing in.", "success", res.devVerifyLink);
+        showOnly(loginForm);
+        signupForm.reset();
+      });
+
+      forgotForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const res = await CloudFuseAuth.forgotPassword(document.getElementById("fpEmail").value.trim());
+        showAlert(res.message || res.error || "If an account exists for that email, a reset link was generated.", res.ok ? "success" : "error");
+      });
+
+      resetForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const res = await CloudFuseAuth.resetPassword(resetTok, document.getElementById("rpPassword").value);
+        showAlert(res.message || res.error || "Password reset failed. Request a new reset link.", res.ok ? "success" : "error");
+        if (res.ok) showOnly(loginForm);
+      });
+    })();
+  </script>
+</body>
+</html>

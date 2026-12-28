@@ -1,0 +1,180 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  CloudFuse — Per-Key AI Spend Circuit Breaker (Deployable AWS SAM Stack)
+  Creates DynamoDB (with TTL), SNS email topic, least-privilege IAM role,
+  API Gateway (/proxy and /reset), and Node.js Lambda.
+
+Parameters:
+  AlertEmail:
+    Type: String
+    Default: alerts@example.com
+    Description: Email address that must confirm the SNS subscription
+  AllowedOrigin:
+    Type: String
+    Default: http://127.0.0.1:8080
+    Description: Exact browser origin allowed by CORS (do not use "*")
+  CallerApiKeys:
+    Type: String
+    NoEcho: true
+    Description: Comma-separated caller API keys allowed in x-api-key header
+  AdminToken:
+    Type: String
+    NoEcho: true
+    Description: Secret token required for POST /reset (x-admin-token header)
+  BedrockModelId:
+    Type: String
+    Default: amazon.nova-micro-v1:0
+    Description: Bedrock foundation model ID allowed for Converse calls
+  HourlyBudgetLimit:
+    Type: Number
+    Default: 100
+    Description: Per-key hourly spend limit in INR
+  MaxRpmPerKey:
+    Type: Number
+    Default: 20
+    Description: Maximum requests per minute per API key
+  CooldownSeconds:
+    Type: Number
+    Default: 60
+    Description: Seconds before a TRIPPED key allows one HALF_OPEN test request
+  MaxTokensCap:
+    Type: Number
+    Default: 256
+    Description: Hard maxTokens cap applied to every upstream model call
+
+Resources:
+  # 1. DynamoDB — stores <keyId>#RPM#<minute>, <keyId>#SPEND#<hour>, and <keyId>#FUSE
+  CloudFuseStateTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: CloudFuseState
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: expiresAt
+        Enabled: true
+
+  # 2. SNS — Email alert topic (only one alert sent when a fuse flips to TRIPPED)
+  CloudFuseAlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: CloudFuseAlerts
+      DisplayName: CloudFuse Circuit Breaker Alerts
+
+  CloudFuseEmailSubscription:
+    Type: AWS::SNS::Subscription
+    Properties:
+      TopicArn: !Ref CloudFuseAlertTopic
+      Protocol: email
+      Endpoint: !Ref AlertEmail
+
+  # 3. Secrets Manager — optional secret store for caller keys
+  CloudFuseCallerKeysSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: cloudfuse/caller-api-keys
+      Description: Optional JSON list of allowed caller API keys for CloudFuse Lambda
+      SecretString: '{"keys":["REPLACE_WITH_YOUR_CALLER_KEY"]}'
+
+  # 4. Least-privilege IAM role (scoped to this table, secret, topic, and chosen Bedrock model)
+  CloudFuseLambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: CloudFuseCircuitBreakerRole
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: CloudFuseLeastPrivilegePolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:UpdateItem
+                Resource: !GetAtt CloudFuseStateTable.Arn
+              - Effect: Allow
+                Action:
+                  - secretsmanager:GetSecretValue
+                Resource: !Ref CloudFuseCallerKeysSecret
+              - Effect: Allow
+                Action:
+                  - sns:Publish
+                Resource: !Ref CloudFuseAlertTopic
+              - Effect: Allow
+                Action:
+                  - bedrock:InvokeModel
+                Resource: !Sub "arn:aws:bedrock:${AWS::Region}::foundation-model/${BedrockModelId}"
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub "arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/CloudFuseCircuitBreaker:*"
+
+  # 5. Lambda + API Gateway (/proxy and /reset)
+  CloudFuseProxyFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: CloudFuseCircuitBreaker
+      CodeUri: lambda/
+      Handler: circuit_breaker.handler
+      Runtime: nodejs20.x
+      MemorySize: 256
+      Timeout: 20
+      Role: !GetAtt CloudFuseLambdaRole.Arn
+      Environment:
+        Variables:
+          DYNAMODB_TABLE: !Ref CloudFuseStateTable
+          CALLER_KEYS_SECRET_ID: !Ref CloudFuseCallerKeysSecret
+          CALLER_API_KEYS: !Ref CallerApiKeys
+          ADMIN_TOKEN: !Ref AdminToken
+          ALLOWED_ORIGIN: !Ref AllowedOrigin
+          SNS_TOPIC_ARN: !Ref CloudFuseAlertTopic
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+          HOURLY_BUDGET_LIMIT: !Ref HourlyBudgetLimit
+          MAX_RPM_PER_KEY: !Ref MaxRpmPerKey
+          COOLDOWN_SECONDS: !Ref CooldownSeconds
+          MAX_TOKENS_CAP: !Ref MaxTokensCap
+          # Leave empty to use the built-in local rule-based anomaly scorer
+          SAGEMAKER_ENDPOINT: ''
+          MOCK_UPSTREAM_URL: ''
+      Events:
+        ProxyApi:
+          Type: Api
+          Properties:
+            Path: /proxy
+            Method: post
+        ProxyOptions:
+          Type: Api
+          Properties:
+            Path: /proxy
+            Method: options
+        ResetApi:
+          Type: Api
+          Properties:
+            Path: /reset
+            Method: post
+
+Outputs:
+  ApiGatewayProxyUrl:
+    Description: Set CLOUDFUSE_LIVE_API_URL in js/config.js to this URL for LIVE mode
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/proxy"
+  ApiGatewayResetUrl:
+    Description: Protected reset endpoint (requires x-admin-token header)
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/reset"
+  DynamoDBTableName:
+    Value: !Ref CloudFuseStateTable
+  SNSTopicArn:
+    Value: !Ref CloudFuseAlertTopic

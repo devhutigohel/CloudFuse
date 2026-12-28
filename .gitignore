@@ -1,0 +1,19 @@
+# Runtime database, sessions, and local emails (DO NOT COMMIT)
+data/
+*.db
+*.db-wal
+*.db-shm
+*.eml
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment secrets
+.env
+*.env
+
+# OS files
+.DS_Store
+Thumbs.db

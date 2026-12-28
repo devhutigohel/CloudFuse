@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudFuse — Spend limits for AI APIs</title>
+  <script>(function(){try{var t=localStorage.getItem("cloudfuse_theme_v3");if(t!=="light"&&t!=="dark"){t="light";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+  <link rel="stylesheet" href="css/styles.css?v=20261227e" />
+</head>
+<body>
+  <header class="lp-header">
+    <div class="lp-header-inner">
+      <a href="index.html" class="wordmark">
+        <span class="wordmark-mark" data-lucide="fuse" data-size="20"></span>
+        <span>CloudFuse</span>
+      </a>
+      <nav class="lp-nav" aria-label="Primary navigation">
+        <a href="#problem">The problem</a>
+        <a href="#how">How it works</a>
+        <a href="#states">Fuse states</a>
+        <a href="#calculator">Calculator</a>
+      </nav>
+      <div class="control-group">
+        <button type="button" class="btn btn-secondary btn-sm" data-theme-toggle aria-label="Switch theme">Dark theme</button>
+        <a href="login.html" class="btn btn-text">Sign in</a>
+        <a href="login.html" class="btn btn-primary btn-sm">Open the demo</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="lp-main">
+    <!-- Hero -->
+    <section class="lp-hero">
+      <div>
+        <h1>A circuit breaker for money spent on AI APIs</h1>
+        <p class="lp-lead">
+          CloudFuse sits between your application and paid model endpoints. It tracks request rate and spend on every call, then blocks excess traffic with HTTP 429 before the provider bills you.
+        </p>
+        <div class="lp-actions">
+          <a href="login.html" class="btn btn-primary">Open the demo</a>
+          <a href="login.html" class="btn btn-secondary">Sign in</a>
+        </div>
+      </div>
+
+      <!-- Right column: plain small status table from the demo -->
+      <div class="panel" style="margin-bottom:0; padding:0;">
+        <div style="padding:16px 20px; border-bottom:1px solid var(--line);">
+          <h3 style="font-size:var(--t-15);">Demo endpoint ledger</h3>
+          <p class="panel-sub" style="margin-top:2px;">Sample figures from the local sandbox account</p>
+        </div>
+        <div class="table-wrap" style="border-top:0;">
+          <table>
+            <thead>
+              <tr>
+                <th>Route</th>
+                <th class="num">Limit / hr</th>
+                <th class="num">Spend</th>
+                <th>State</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>/v1/bedrock/chat</td>
+                <td class="num">₹1,000</td>
+                <td class="num">₹382.40</td>
+                <td><span class="status-label status-ok"><span class="status-dot"></span>Active</span></td>
+              </tr>
+              <tr>
+                <td>/v1/embeddings</td>
+                <td class="num">₹600</td>
+                <td class="num">₹114.80</td>
+                <td><span class="status-label status-ok"><span class="status-dot"></span>Active</span></td>
+              </tr>
+              <tr>
+                <td>/v1/image-gen</td>
+                <td class="num">₹1,500</td>
+                <td class="num">₹88.50</td>
+                <td><span class="status-label status-ok"><span class="status-dot"></span>Active</span></td>
+              </tr>
+              <tr>
+                <td>/v1/checkout-ai</td>
+                <td class="num">₹800</td>
+                <td class="num">₹28.00</td>
+                <td><span class="status-label status-ok"><span class="status-dot"></span>Active</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- The problem -->
+    <section class="lp-section" id="problem">
+      <div class="lp-problem-grid">
+        <div>
+          <h2>The problem</h2>
+          <p>
+            A missing dependency in a client retry loop or a leaked API key can send hundreds of requests every minute overnight. Provider billing emails typically arrive hours after the balance has already been spent. CloudFuse enforces hard rate and budget ceilings inline, in milliseconds, before traffic reaches your upstream provider.
+          </p>
+        </div>
+        <div class="lp-big-figure">
+          <strong>₹3,60,000</strong>
+          <span>Illustrative estimate: 600 requests per minute at ₹2.00 per call for five hours without a fuse.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works (3 numbered steps) -->
+    <section class="lp-section" id="how">
+      <h2>How it works</h2>
+      <ol class="lp-steps">
+        <li>
+          <div class="lp-step-idx">1</div>
+          <h3>Register an HTTPS endpoint</h3>
+          <p>Set your upstream URL, requests-per-minute ceiling, hourly and daily budgets, and expected cost per request.</p>
+        </li>
+        <li>
+          <div class="lp-step-idx">2</div>
+          <h3>Route requests through CloudFuse</h3>
+          <p>Send calls to your CloudFuse proxy URL with a hashed proxy key. Pass your upstream credential per request in <code>X-Upstream-Authorization</code>.</p>
+        </li>
+        <li>
+          <div class="lp-step-idx">3</div>
+          <h3>Block excess calls and alert once</h3>
+          <p>Each request reserves cost atomically before forwarding. When a limit breaks, CloudFuse trips the fuse, returns HTTP 429, and sends one alert.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Fuse states (plain 4-row table) -->
+    <section class="lp-section" id="states">
+      <h2>Fuse states</h2>
+      <p style="margin-bottom:20px;">Every endpoint follows a four-state circuit breaker stored in SQLite (or DynamoDB in the AWS template).</p>
+      <div class="panel" style="padding:0; margin-bottom:0;">
+        <div class="table-wrap" style="border-top:0;">
+          <table>
+            <thead>
+              <tr>
+                <th>State</th>
+                <th>Meaning</th>
+                <th>Incoming requests</th>
+                <th>Next transition</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="status-label status-ok"><span class="status-dot"></span>Active</span></td>
+                <td>Traffic and spend are well below configured thresholds.</td>
+                <td>Forwarded to upstream</td>
+                <td>Warning at 80% budget or risk</td>
+              </tr>
+              <tr>
+                <td><span class="status-label status-warn"><span class="status-dot"></span>Warning</span></td>
+                <td>Utilization or anomaly score is close to a configured limit.</td>
+                <td>Forwarded to upstream</td>
+                <td>Tripped if a limit is crossed</td>
+              </tr>
+              <tr>
+                <td><span class="status-label status-danger"><span class="status-dot"></span>Tripped</span></td>
+                <td>Rate, budget, or risk threshold was exceeded.</td>
+                <td>Blocked with HTTP 429</td>
+                <td>Half-open after cooldown</td>
+              </tr>
+              <tr>
+                <td><span class="status-label status-half"><span class="status-dot"></span>Half-open</span></td>
+                <td>Cooldown elapsed; testing whether traffic has returned to normal.</td>
+                <td>One probe request allowed</td>
+                <td>Active on pass, Tripped on fail</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture (clean SVG line diagram) -->
+    <section class="lp-section" id="architecture">
+      <h2>Architecture</h2>
+      <p>CloudFuse keeps one clear path between callers and providers. Demo mode runs locally with sample data; live customer endpoints enforce HTTPS with SSRF blocking and SHA-256 key hashing.</p>
+      <div class="lp-arch-wrap">
+        <svg viewBox="0 0 920 156" width="100%" height="156" role="img" aria-label="CloudFuse request flow diagram" style="max-width:920px;display:block;">
+          <style>
+            .ar-box { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+            .ar-box-main { fill: var(--half-bg); stroke: var(--brand); stroke-width: 1.5; }
+            .ar-title { font-family: "Source Sans 3", system-ui, sans-serif; font-size: 13px; font-weight: 600; fill: var(--ink); }
+            .ar-sub { font-family: "Source Sans 3", system-ui, sans-serif; font-size: 11.5px; fill: var(--muted); }
+            .ar-line { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+          </style>
+          <rect class="ar-box" x="8" y="24" width="156" height="64" rx="4"/>
+          <text class="ar-title" x="86" y="51" text-anchor="middle">Caller application</text>
+          <text class="ar-sub" x="86" y="69" text-anchor="middle">Proxy key + auth header</text>
+
+          <line class="ar-line" x1="164" y1="56" x2="210" y2="56"/>
+          <polyline class="ar-line" points="203,51 210,56 203,61"/>
+
+          <rect class="ar-box-main" x="210" y="16" width="212" height="80" rx="4"/>
+          <text class="ar-title" x="316" y="45" text-anchor="middle">CloudFuse proxy</text>
+          <text class="ar-sub" x="316" y="63" text-anchor="middle">Verify key, score risk,</text>
+          <text class="ar-sub" x="316" y="79" text-anchor="middle">reserve cost atomically</text>
+
+          <line class="ar-line" x1="422" y1="56" x2="472" y2="56"/>
+          <polyline class="ar-line" points="465,51 472,56 465,61"/>
+
+          <rect class="ar-box" x="472" y="24" width="176" height="64" rx="4"/>
+          <text class="ar-title" x="560" y="51" text-anchor="middle">SSRF-checked forward</text>
+          <text class="ar-sub" x="560" y="69" text-anchor="middle">HTTPS only, no redirects</text>
+
+          <line class="ar-line" x1="648" y1="56" x2="698" y2="56"/>
+          <polyline class="ar-line" points="691,51 698,56 691,61"/>
+
+          <rect class="ar-box" x="698" y="24" width="210" height="64" rx="4"/>
+          <text class="ar-title" x="803" y="51" text-anchor="middle">AI API provider</text>
+          <text class="ar-sub" x="803" y="69" text-anchor="middle">Reconcile actual usage</text>
+
+          <line class="ar-line" x1="270" y1="96" x2="270" y2="122"/>
+          <line class="ar-line" x1="362" y1="96" x2="362" y2="122"/>
+          <text class="ar-sub" x="270" y="140" text-anchor="middle">SQLite ledger (per user)</text>
+          <text class="ar-sub" x="380" y="140" text-anchor="middle">Alerts (verified email / SMS / webhook)</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Limits -->
+    <section class="lp-section" id="limits">
+      <h2>Limits</h2>
+      <p>CloudFuse reduces runaway spend on protected routes. It does not guarantee a hard zero-overrun bill across your entire cloud account.</p>
+      <ul class="lp-limits">
+        <li>It only guards traffic sent through your CloudFuse proxy URL. Direct calls to the provider bypass it.</li>
+        <li>Anomaly scoring uses a transparent rule-based formula, not a trained machine-learning model.</li>
+        <li>CloudFuse version 1 does not store upstream API keys; callers pass them per request in <code>X-Upstream-Authorization</code>.</li>
+        <li>Real email and SMS alerts require SMTP or Twilio environment variables on an always-on host with persistent disk.</li>
+        <li>Pair CloudFuse with account-level provider budgets as a second layer of defense.</li>
+      </ul>
+    </section>
+
+    <!-- Calculator -->
+    <section class="lp-section" id="calculator" style="border-bottom:0;">
+      <h2>Exposure calculator</h2>
+      <p>Estimate what an unchecked loop could spend versus an hourly cap. Figures are illustrative estimates only.</p>
+      <div class="lp-calc">
+        <div>
+          <div class="field">
+            <label for="calcRpm">Loop speed (requests per minute)</label>
+            <input type="number" id="calcRpm" class="input num" value="300" min="1" />
+          </div>
+          <div class="field">
+            <label for="calcCost">Average cost per request (₹)</label>
+            <input type="number" id="calcCost" class="input num" value="2" min="0.1" step="0.1" />
+          </div>
+          <div class="field-row">
+            <div class="field" style="margin-bottom:0;">
+              <label for="calcHours">Hours undetected</label>
+              <input type="number" id="calcHours" class="input num" value="4" min="1" max="72" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="calcCap">Hourly cap (₹)</label>
+              <input type="number" id="calcCap" class="input num" value="1000" min="10" />
+            </div>
+          </div>
+        </div>
+        <div class="lp-calc-result">
+          <div class="lp-calc-line">
+            <span>Spend without a fuse (estimate)</span>
+            <strong id="calcWithout" class="text-danger">₹1,44,000</strong>
+          </div>
+          <div class="lp-calc-line">
+            <span>Spend with hourly cap (estimate)</span>
+            <strong id="calcWith" class="text-ok">₹4,000</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="lp-footer">
+    <span>CloudFuse — spend controls for AI APIs</span>
+    <span>Local offline build with no external runtime dependencies</span>
+  </footer>
+
+  <script src="js/icons.js?v=20261227e"></script>
+  <script src="js/theme.js?v=20261227e"></script>
+  <script>
+    (function () {
+      function updateCalc() {
+        var rpm = Math.max(1, Number(document.getElementById("calcRpm").value) || 0);
+        var cost = Math.max(0, Number(document.getElementById("calcCost").value) || 0);
+        var hrs = Math.max(1, Number(document.getElementById("calcHours").value) || 1);
+        var cap = Math.max(0, Number(document.getElementById("calcCap").value) || 0);
+        var without = Math.round(rpm * 60 * cost * hrs);
+        var withCap = Math.min(without, Math.round(cap * hrs));
+        document.getElementById("calcWithout").textContent = "₹" + without.toLocaleString("en-IN");
+        document.getElementById("calcWith").textContent = "₹" + withCap.toLocaleString("en-IN");
+      }
+      ["calcRpm", "calcCost", "calcHours", "calcCap"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", updateCalc);
+      });
+      updateCalc();
+    })();
+  </script>
+</body>
+</html>
